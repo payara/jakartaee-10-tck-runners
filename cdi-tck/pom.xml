@@ -18,23 +18,24 @@
         <testng.version>7.9.0</testng.version>
         <commons-lang.version>2.6</commons-lang.version>
         <payara.micro.jar>${project.build.directory}${file.separator}payara-micro-${payara.version}.jar</payara.micro.jar>
-        <!-- TestNG groups excluded when running on Payara Micro (Web Profile / full level) -->
-        <cdi.tck.excludedGroups>se,javaee-full</cdi.tck.excludedGroups>
+        <cdi.tck.excludedGroups>se</cdi.tck.excludedGroups>
     </properties>
 
     <profiles>
-        <!-- Core Profile only requires CDI Lite. Mirror cdi-lite-tck-suite, which also excludes the 'cdi-full' group,
-             so that -Djavaee.level=core does not run the CDI Full / Web Profile tests on Payara Micro. -->
+        <!-- Web Profile does not require the Platform-only integration tests -->
         <profile>
-            <id>cdi-core-level</id>
-            <activation>
-                <property>
-                    <name>javaee.level</name>
-                    <value>core</value>
-                </property>
-            </activation>
+            <id>web</id>
             <properties>
-                <cdi.tck.excludedGroups>cdi-full,se,javaee-full</cdi.tck.excludedGroups>
+                <cdi.tck.excludedGroups>se,javaee-full</cdi.tck.excludedGroups>
+            </properties>
+        </profile>
+        <!-- Core Profile only requires CDI Lite. Mirror cdi-lite-tck-suite, which also excludes the 'cdi-full' group,
+             so that -Pcore does not run the CDI Full / Web Profile tests on Payara Micro. -->
+        <profile>
+            <id>core</id>
+            <properties>
+                <javaee.level>core</javaee.level>
+                <cdi.tck.excludedGroups>se,javaee-full,cdi-full</cdi.tck.excludedGroups>
             </properties>
         </profile>
         <profile>
@@ -326,7 +327,7 @@
                         </dependencies>
                         <executions>
                             <execution>
-                                <id>cdi-tck-core-tests</id>
+                                <id>cdi-tck-tests</id>
                                 <goals>
                                     <goal>integration-test</goal>
                                     <goal>verify</goal>
