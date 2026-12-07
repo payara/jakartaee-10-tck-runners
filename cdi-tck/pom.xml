@@ -211,22 +211,6 @@
                                 <id>run-tck</id>
                                 <phase>none</phase>
                             </execution>
-                            <!-- Kill any leftover Payara Micro processes before tests -->
-                            <execution>
-                                <id>kill-zombie-micro-before-tests</id>
-                                <phase>pre-integration-test</phase>
-                                <goals>
-                                    <goal>run</goal>
-                                </goals>
-                                <configuration>
-                                    <target>
-                                        <exec executable="sh" failonerror="false">
-                                            <arg value="-c"/>
-                                            <arg value="pkill -9 -f 'payara-micro.*\.jar' 2>/dev/null; exit 0"/>
-                                        </exec>
-                                    </target>
-                                </configuration>
-                            </execution>
                         </executions>
                     </plugin>
 
