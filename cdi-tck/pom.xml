@@ -17,7 +17,7 @@
         <weld.api.version>6.0.Final</weld.api.version>
         <testng.version>7.9.0</testng.version>
         <commons-lang.version>2.6</commons-lang.version>
-        <payara.micro.jar>${project.build.directory}${file.separator}payara-micro-${payara.version}.jar</payara.micro.jar>
+        <payara.micro.jar>${project.build.directory}${file.separator}${payara.micro.artifact}-${payara.version}.jar</payara.micro.jar>
         <cdi.tck.excludedGroups>se</cdi.tck.excludedGroups>
     </properties>
 
@@ -25,7 +25,14 @@
         <!-- Web Profile does not require the Platform-only integration tests -->
         <profile>
             <id>web</id>
+            <activation>
+                <property>
+                    <name>javaee.level</name>
+                    <value>web</value>
+                </property>
+            </activation>
             <properties>
+                <javaee.level>web</javaee.level>
                 <cdi.tck.excludedGroups>se,javaee-full</cdi.tck.excludedGroups>
             </properties>
         </profile>
@@ -33,6 +40,12 @@
              so that -Pcore does not run the CDI Full / Web Profile tests on Payara Micro. -->
         <profile>
             <id>core</id>
+            <activation>
+                <property>
+                    <name>javaee.level</name>
+                    <value>core</value>
+                </property>
+            </activation>
             <properties>
                 <javaee.level>core</javaee.level>
                 <cdi.tck.excludedGroups>se,javaee-full,cdi-full</cdi.tck.excludedGroups>
@@ -282,12 +295,12 @@
                                     <artifactItems>
                                         <artifactItem>
                                             <groupId>fish.payara.extras</groupId>
-                                            <artifactId>payara-micro</artifactId>
+                                            <artifactId>${payara.micro.artifact}</artifactId>
                                             <version>${payara.version}</version>
                                             <type>jar</type>
                                             <overWrite>true</overWrite>
                                             <outputDirectory>${project.build.directory}</outputDirectory>
-                                            <destFileName>payara-micro-${payara.version}.jar</destFileName>
+                                            <destFileName>${payara.micro.artifact}-${payara.version}.jar</destFileName>
                                         </artifactItem>
                                     </artifactItems>
                                 </configuration>
