@@ -17,10 +17,40 @@
         <weld.api.version>6.0.Final</weld.api.version>
         <testng.version>7.9.0</testng.version>
         <commons-lang.version>2.6</commons-lang.version>
-        <payara.micro.jar>${project.build.directory}${file.separator}payara-micro-${payara.version}.jar</payara.micro.jar>
+        <payara.micro.jar>${project.build.directory}${file.separator}${payara.micro.artifact}-${payara.version}.jar</payara.micro.jar>
+        <cdi.tck.excludedGroups>se</cdi.tck.excludedGroups>
     </properties>
 
     <profiles>
+        <!-- Web Profile does not require the Platform-only integration tests -->
+        <profile>
+            <id>web</id>
+            <activation>
+                <property>
+                    <name>javaee.level</name>
+                    <value>web</value>
+                </property>
+            </activation>
+            <properties>
+                <javaee.level>web</javaee.level>
+                <cdi.tck.excludedGroups>se,javaee-full</cdi.tck.excludedGroups>
+            </properties>
+        </profile>
+        <!-- Core Profile only requires CDI Lite. Mirror cdi-lite-tck-suite, which also excludes the 'cdi-full' group,
+             so that -Pcore does not run the CDI Full / Web Profile tests on Payara Micro. -->
+        <profile>
+            <id>core</id>
+            <activation>
+                <property>
+                    <name>javaee.level</name>
+                    <value>core</value>
+                </property>
+            </activation>
+            <properties>
+                <javaee.level>core</javaee.level>
+                <cdi.tck.excludedGroups>se,javaee-full,cdi-full</cdi.tck.excludedGroups>
+            </properties>
+        </profile>
         <profile>
             <id>payara-micro-managed</id>
             <activation>
@@ -265,12 +295,12 @@
                                     <artifactItems>
                                         <artifactItem>
                                             <groupId>fish.payara.extras</groupId>
-                                            <artifactId>payara-micro</artifactId>
+                                            <artifactId>${payara.micro.artifact}</artifactId>
                                             <version>${payara.version}</version>
                                             <type>jar</type>
                                             <overWrite>true</overWrite>
                                             <outputDirectory>${project.build.directory}</outputDirectory>
-                                            <destFileName>payara-micro-${payara.version}.jar</destFileName>
+                                            <destFileName>${payara.micro.artifact}-${payara.version}.jar</destFileName>
                                         </artifactItem>
                                     </artifactItems>
                                 </configuration>
@@ -310,7 +340,7 @@
                         </dependencies>
                         <executions>
                             <execution>
-                                <id>cdi-tck-core-tests</id>
+                                <id>cdi-tck-tests</id>
                                 <goals>
                                     <goal>integration-test</goal>
                                     <goal>verify</goal>
@@ -322,7 +352,7 @@
                                     <includes>
                                         <include>**/*Test.java</include>
                                     </includes>
-                                    <excludedGroups>se,javaee-full</excludedGroups>
+                                    <excludedGroups>${cdi.tck.excludedGroups}</excludedGroups>
                                     <systemPropertyVariables>
                                         <payara.micro.jar>${payara.micro.jar}</payara.micro.jar>
                                         <org.jboss.cdi.tck.libraryDirectory>${project.build.directory}/dependency/lib</org.jboss.cdi.tck.libraryDirectory>
