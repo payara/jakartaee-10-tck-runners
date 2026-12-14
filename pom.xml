@@ -538,6 +538,7 @@
                 <payara.micro.managed/>
                 <payara.micro.jar>${maven.multiModuleProjectDirectory}${file.separator}target${file.separator}payara-micro-${payara.version}.jar</payara.micro.jar>
                 <payara.arquillian.qualifier>payara-micro</payara.arquillian.qualifier>
+                <skipKillZombies>true</skipKillZombies> <!-- Whether to skip the pre-clean phase zombie Micro kill -->
                 <!-- JVM options for the managed Micro process, passed via JAVA_TOOL_OPTIONS (inherited by the process the
                      connector launches). preferIPv4Stack stops Arquillian building URLs from IPv6 link-local addresses. -->
                 <payara.micro.jvm.args>-Djava.net.preferIPv4Stack=true</payara.micro.jvm.args>
@@ -590,6 +591,37 @@
                                             <destFileName>payara-micro-${payara.version}.jar</destFileName>
                                         </artifactItem>
                                     </artifactItems>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <executions>
+                            <!-- Try to ensure there's no zombie Micro, useful if using -fae. Only matches processes
+                                 launched with this build's Micro jar, so Micro instances of other jobs are left alone -->
+                            <execution>
+                                <id>kill-zombies</id>
+                                <phase>pre-clean</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <skip>${skipKillZombies}</skip>
+                                    <!-- Don't fail the build if this step fails (pkill exits 1 when nothing matched) -->
+                                    <successCodes>
+                                        <successCode>0</successCode>
+                                        <successCode>1</successCode>
+                                    </successCodes>
+                                    <executable>pkill</executable>
+                                    <arguments>
+                                        <argument>-9</argument>
+                                        <argument>-f</argument>
+                                        <argument>--</argument>
+                                        <argument>-jar ${payara.micro.jar}</argument>
+                                    </arguments>
                                 </configuration>
                             </execution>
                         </executions>

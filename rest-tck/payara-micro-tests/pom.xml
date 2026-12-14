@@ -137,23 +137,6 @@
                 <artifactId>maven-antrun-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>kill-zombie-micro-before-tests</id>
-                        <phase>pre-integration-test</phase>
-                        <goals>
-                            <goal>run</goal>
-                        </goals>
-                        <configuration>
-                            <target>
-                                <!-- Kill any Payara Micro zombies left over from a previous run
-                                     before the first test class tries to bind port 8080 -->
-                                <exec executable="sh" failonerror="false">
-                                    <arg value="-c"/>
-                                    <arg value="pkill -9 -f 'payara-micro-[0-9][^/ ]*\.jar' 2>/dev/null; exit 0"/>
-                                </exec>
-                            </target>
-                        </configuration>
-                    </execution>
-                    <execution>
                         <id>extract-micro-rest-apis</id>
                         <phase>pre-integration-test</phase>
                         <goals>
