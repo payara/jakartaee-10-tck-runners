@@ -76,6 +76,8 @@
         <payara.domain>domain1</payara.domain>
         <payara.arquillian.version>4.0.alpha4</payara.arquillian.version>
         <payara.arquillian.qualifier>payara</payara.arquillian.qualifier>
+        <!-- JVM options for managed Payara Micro; set by the payara-micro-managed profile -->
+        <payara.micro.jvm.args/>
         <payara.micro.artifact>payara-micro</payara.micro.artifact>
         <skipTests>false</skipTests>
         <skipConfig>${skipTests}</skipConfig>
@@ -718,6 +720,9 @@
                     <plugin>
                         <artifactId>maven-surefire-plugin</artifactId>
                         <configuration>
+                            <environmentVariables>
+                                <JAVA_TOOL_OPTIONS>${payara.micro.jvm.args}</JAVA_TOOL_OPTIONS>
+                            </environmentVariables>
                             <systemPropertyVariables>
                                 <payara.micro.jar>${payara.micro.jar}</payara.micro.jar>
                                 <arquillian.launch>${payara.arquillian.qualifier}</arquillian.launch>
@@ -727,6 +732,9 @@
                     <plugin>
                         <artifactId>maven-failsafe-plugin</artifactId>
                         <configuration>
+                            <environmentVariables>
+                                <JAVA_TOOL_OPTIONS>${payara.micro.jvm.args}</JAVA_TOOL_OPTIONS>
+                            </environmentVariables>
                             <systemPropertyVariables>
                                 <payara.micro.jar>${payara.micro.jar}</payara.micro.jar>
                                 <arquillian.launch>${payara.arquillian.qualifier}</arquillian.launch>
