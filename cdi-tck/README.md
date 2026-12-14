@@ -3,5 +3,6 @@
 2. Make sure M2_HOME is set.
 3. Make sure MAVEN_HOME is set.
 4. Make sure ANT_HOME is set.
-5. Decide which level of TCK you want to run by defining javaee.level as 'core', or 'full' (default is full).
-6. Run `mvn clean verify -Dpayara.home=x -Djavaee.level=y`
+5. Decide which level of TCK you want to run: Platform (default), `-Pweb` for Web Profile or `-Pcore` for Core Profile.
+   On Payara Micro, `-Pweb` skips the Platform-only (`javaee-full`) tests and `-Pcore` also skips the CDI Full tests.
+6. Run `mvn clean verify -Dpayara.home=x` (add `-Pweb` or `-Pcore` as needed)
