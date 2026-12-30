@@ -53,6 +53,11 @@
     <name>TCK: Agentic AI</name>
     <packaging>jar</packaging>
 
+    <properties>
+        <!-- Port of the TCK model server (Ollama protocol) started in the Test Client JVM -->
+        <tck.model.port>11435</tck.model.port>
+    </properties>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -140,8 +145,15 @@
                 container (server) JVM, where it is read via Boolean.getBoolean(...).
                 The managed Arquillian adapter ignores javaVmArguments, so the option
                 is baked into the domain via asadmin before the tests start it.
+
+                The same step points Payara's LargeLanguageModel at the TCK model
+                server (TckModelServer, started in the Test Client JVM), which
+                answers as the TCK Reference Guide's "Setting up the model" requires:
+                payara.agentic.llm.provider=ollama and
+                payara.agentic.llm.ollama.base-url=http://localhost:${tck.model.port}.
+
                 Skipped for the payara-server-remote profile (skipConfig=true), where
-                the running server must set the property itself.
+                the running server must set these properties itself.
             -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -163,6 +175,11 @@
                                 <exec executable="${payara.asadmin}" failonerror="false">
                                     <arg value="create-jvm-options"/>
                                     <arg value="-Djakarta.ai.agent.tck.implementation.present=true"/>
+                                    <env key="AS_JAVA" value="${java.home}"/>
+                                </exec>
+                                <exec executable="${payara.asadmin}" failonerror="false">
+                                    <arg value="create-jvm-options"/>
+                                    <arg value="-Dpayara.agentic.llm.provider=ollama:-Dpayara.agentic.llm.ollama.base-url=http\://localhost\:${tck.model.port}"/>
                                     <env key="AS_JAVA" value="${java.home}"/>
                                 </exec>
                                 <exec executable="${payara.asadmin}" failonerror="false">
@@ -192,6 +209,7 @@
                             <systemPropertyVariables>
                                 <payara.home>${payara.home}</payara.home>
                                 <jimage.dir>${jimage.dir}</jimage.dir>
+                                <tck.model.port>${tck.model.port}</tck.model.port>
                                 <!--
                                     Client-side (test JVM) signal that a compatible
                                     implementation is present. Required by the TCK's
